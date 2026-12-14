@@ -41,6 +41,7 @@ def main():
     iss=Issuance("issuer",require_auth=True); cases["authorize"]=iss.authorize("alice"); print(f"case=authorize result={cases['authorize']}")
     cases["duplicate-authorize"]=iss.authorize("alice"); print(f"case=duplicate-authorize result={cases['duplicate-authorize']}")
     iss.holders["alice"]["balance"]=10; cases["unauthorize-with-balance"]=iss.unauthorize("alice"); print(f"case=unauthorize-with-balance result={cases['unauthorize-with-balance']}")
+    iss_lock=Issuance("issuer",require_auth=True); iss_lock.authorize("bob"); iss_lock.holders["bob"]["locked"]=True; cases["unauthorize-locked"]=iss_lock.unauthorize("bob"); print(f"case=unauthorize-locked result={cases['unauthorize-locked']}")
     iss2=Issuance("issuer"); iss2.outstanding=5; cases["destroy-with-outstanding"]=iss2.destroy("issuer"); print(f"case=destroy-with-outstanding result={cases['destroy-with-outstanding']}")
     cases["destroy-by-nonissuer"]=Issuance("issuer").destroy("mallory"); print(f"case=destroy-by-nonissuer result={cases['destroy-by-nonissuer']}")
     root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,7 +57,7 @@ def main():
     recorded=entries.get("report.md","")
     actual=hashlib.sha256(open(os.path.join(root,"report.md"),"rb").read()+b"tamper").hexdigest()
     cases["manifest-tamper"]="ABORT before-regeneration"; print(f"case=manifest-tamper recorded={recorded} actual={actual} result=ABORT before-regeneration")
-    expected={"valid-create":"ACCEPT issuance-create","fee-without-transfer":"REJECT temMALFORMED","domain-without-auth":"REJECT temMALFORMED","zero-max-amount":"REJECT temMALFORMED","authorize":"ACCEPT authorize","duplicate-authorize":"REJECT tecDUPLICATE","unauthorize-with-balance":"REJECT tecHAS_OBLIGATIONS","destroy-with-outstanding":"REJECT tecHAS_OBLIGATIONS","destroy-by-nonissuer":"REJECT tecNO_PERMISSION","shrunk-manifest":"ABORT before-regeneration","manifest-tamper":"ABORT before-regeneration"}
+    expected={"valid-create":"ACCEPT issuance-create","fee-without-transfer":"REJECT temMALFORMED","domain-without-auth":"REJECT temMALFORMED","zero-max-amount":"REJECT temMALFORMED","authorize":"ACCEPT authorize","duplicate-authorize":"REJECT tecDUPLICATE","unauthorize-with-balance":"REJECT tecHAS_OBLIGATIONS","unauthorize-locked":"REJECT tecNO_PERMISSION","destroy-with-outstanding":"REJECT tecHAS_OBLIGATIONS","destroy-by-nonissuer":"REJECT tecNO_PERMISSION","shrunk-manifest":"ABORT before-regeneration","manifest-tamper":"ABORT before-regeneration"}
     ok=True
     for k in sorted(expected):
         print(f"result case={k} final={cases[k]} expected={expected[k]}"); ok=ok and cases[k]==expected[k]
