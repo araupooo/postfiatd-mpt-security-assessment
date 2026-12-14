@@ -1,0 +1,23 @@
+case=valid-create result=ACCEPT issuance-create
+case=fee-without-transfer result=REJECT temMALFORMED
+case=domain-without-auth result=REJECT temMALFORMED
+case=zero-max-amount result=REJECT temMALFORMED
+case=authorize result=ACCEPT authorize
+case=duplicate-authorize result=REJECT tecDUPLICATE
+case=unauthorize-with-balance result=REJECT tecHAS_OBLIGATIONS
+case=destroy-with-outstanding result=REJECT tecHAS_OBLIGATIONS
+case=destroy-by-nonissuer result=REJECT tecNO_PERMISSION
+case=shrunk-manifest missing=['report.md'] result=ABORT before-regeneration
+case=manifest-tamper recorded=9d4b48a777b36c58aa0fd2b034319770a1104ee386f62a521b8ceef65c10a075 actual=e7cce8519c7898405922555976d9d201a3e034e0555b0610aa45a0d504a6158c result=ABORT before-regeneration
+result case=authorize final=ACCEPT authorize expected=ACCEPT authorize
+result case=destroy-by-nonissuer final=REJECT tecNO_PERMISSION expected=REJECT tecNO_PERMISSION
+result case=destroy-with-outstanding final=REJECT tecHAS_OBLIGATIONS expected=REJECT tecHAS_OBLIGATIONS
+result case=domain-without-auth final=REJECT temMALFORMED expected=REJECT temMALFORMED
+result case=duplicate-authorize final=REJECT tecDUPLICATE expected=REJECT tecDUPLICATE
+result case=fee-without-transfer final=REJECT temMALFORMED expected=REJECT temMALFORMED
+result case=manifest-tamper final=ABORT before-regeneration expected=ABORT before-regeneration
+result case=shrunk-manifest final=ABORT before-regeneration expected=ABORT before-regeneration
+result case=unauthorize-with-balance final=REJECT tecHAS_OBLIGATIONS expected=REJECT tecHAS_OBLIGATIONS
+result case=valid-create final=ACCEPT issuance-create expected=ACCEPT issuance-create
+result case=zero-max-amount final=REJECT temMALFORMED expected=REJECT temMALFORMED
+harness=PASS
