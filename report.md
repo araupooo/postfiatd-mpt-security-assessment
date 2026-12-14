@@ -13,7 +13,7 @@ Pinned upstream: postfiatorg/postfiatd `0085a1ff885d6a446369cf73a4430f75af22be55
 
 ## Harness cases [modelled]
 Deterministic model in `harness/mpt.py`, unedited output in `evidence/harness.log`:
-valid-create ACCEPT, fee-without-transfer REJECT temMALFORMED, domain-without-auth REJECT temMALFORMED, zero-max-amount REJECT temMALFORMED, authorize ACCEPT, duplicate-authorize REJECT tecDUPLICATE, unauthorize-with-balance REJECT tecHAS_OBLIGATIONS, destroy-with-outstanding REJECT tecHAS_OBLIGATIONS, destroy-by-nonissuer REJECT tecNO_PERMISSION, shrunk-manifest ABORT, manifest-tamper ABORT with full SHA-256 digests.
+valid-create ACCEPT, fee-without-transfer REJECT temMALFORMED, domain-without-auth REJECT temMALFORMED, zero-max-amount REJECT temMALFORMED, authorize ACCEPT, duplicate-authorize REJECT tecDUPLICATE, unauthorize-with-balance REJECT tecHAS_OBLIGATIONS, unauthorize-locked REJECT tecNO_PERMISSION, destroy-with-outstanding REJECT tecHAS_OBLIGATIONS, destroy-by-nonissuer REJECT tecNO_PERMISSION, shrunk-manifest ABORT, manifest-tamper ABORT with full SHA-256 digests.
 
 ## Findings
 1. **MEDIUM** [modelled] Require-auth plus domain gating is only as strong as issuer authorization operations: a compromised issuer key can authorize arbitrary holders. Remediation: issuer key in multisig/HSM, monitor authorize events.
@@ -26,6 +26,7 @@ valid-create ACCEPT, fee-without-transfer REJECT temMALFORMED, domain-without-au
 - Zero max amount rejected: [source] MPTokenIssuanceCreate.cpp#L87-L94; harness case=zero-max-amount.
 - Duplicate authorize: [source] MPTokenAuthorize.cpp#L111; harness case=duplicate-authorize.
 - Unauthorize obligations: [source] MPTokenAuthorize.cpp#L80-L94; harness case=unauthorize-with-balance.
+- Locked holder unauthorize: [source] MPTokenAuthorize.cpp#L93-L94 `lsfMPTLocked` returns `tecNO_PERMISSION`; harness case=unauthorize-locked.
 - Destroy guards: [source] MPTokenIssuanceDestroy.cpp#L51-L55; harness cases destroy-with-outstanding, destroy-by-nonissuer.
 - Manifest guards: harness cases shrunk-manifest and manifest-tamper, full digests in evidence/harness.log.
 
